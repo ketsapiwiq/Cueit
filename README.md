@@ -15,6 +15,19 @@ the desktop app**, running entirely in your browser (analysis via the pure-Rust
 DSP engine compiled to WebAssembly). Nothing is uploaded. Neural models are
 desktop-only.
 
+> ### Where cue writing is stronger: `cue-fighter`
+>
+> For writing Serato `Markers_`/`Markers2` tags and **Mixxx hot cues**, the
+> sibling project [`cue-fighter`](https://github.com/ketsapiwiq/cue-fighter) is the
+> stronger, more correct implementation. In particular its Mixxx writer stores
+> `cues.position` in **engine samples** (`frames × channels`, i.e. `×2` for
+> stereo), matching Mixxx's own `src/library/dao/cuedao.cpp`
+> (`FramePos::fromEngineSamplePosMaybeInvalid` /
+> `toEngineSamplePosMaybeInvalid`, with `length` bound as
+> `getLengthFrames() * kEngineChannelOutputCount`). Writing raw frame counts here
+> (`c.time * sr`) puts every stereo cue at **half its true time**. Prefer
+> `cue-fighter` when cue placement must be sample-accurate.
+
 ```
 tempo + key (Camelot)     -> pure-Rust DSP  (optionally Deezer S-KEY model)
 beat + downbeat grid      -> pure-Rust DSP
