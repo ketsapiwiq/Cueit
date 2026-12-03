@@ -191,7 +191,12 @@ fn cmd_analyze(
         let n = counter.fetch_add(1, Ordering::SeqCst) + 1;
         let _guard = print_lock.lock().unwrap();
         let name = job.name();
-        let name = if name.len() > 44 { format!("{}…", &name[..41]) } else { name };
+        let name = if name.chars().count() > 44 {
+            let truncated: String = name.chars().take(41).collect();
+            format!("{truncated}…")
+        } else {
+            name
+        };
         match &job.track {
             Some(t) => eprintln!(
                 "  [{n:>5}/{total}] {:6.1} {} {:<5} {} cues  {name}",
