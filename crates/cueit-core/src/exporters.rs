@@ -335,7 +335,11 @@ mod mixxx {
             std::fs::copy(&db_path, &backup).map_err(|e| format!("backup failed: {e}"))?;
         }
         let conn = Connection::open(&db_path).map_err(|e| e.to_string())?;
-        conn.execute_batch("BEGIN").map_err(|e| e.to_string())?;
+        // Mixxx databases may carry legacy foreign-key clauses that reference
+        // tables which no longer exist (e.g. `library_old`). Bundled SQLite
+        // enforces foreign keys by default, which makes cue inserts fail even
+        // though Mixxx itself works fine. Keep enforcement off for the write.
+        conn.execute_batch("PRAGMA foreign_keys = OFF; BEGIN").map_err(|e| e.to_string())?;
 
         let loc = std::path::absolute(&track.path)
             .map(|p| p.to_string_lossy().into_owned())
